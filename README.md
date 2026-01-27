@@ -1,0 +1,237 @@
+# SeatScan SaaS - Multi-Tenant QR-Based Seat Identification System
+
+## Project Overview
+
+SeatScan is a **backend-first, multi-tenant SaaS platform** for QR-based seat (chair/sofa) identification. Physical seats have QR codes attached, and when scanned, the backend resolves the seat information including:
+- Seat metadata
+- Seat features
+- Normalized position on room layout images
+
+This is a **phased development project** - each phase must be completed and committed before moving to the next phase.
+
+## Tech Stack
+
+- **Language**: C# 12
+- **Framework**: ASP.NET Core 8.0 Web API
+- **ORM**: Entity Framework Core (Code-First)
+- **Database**: SQL Server 2022 (Docker)
+- **Authentication**: JWT with Role-Based Access Control (RBAC)
+- **Architecture**: Clean Architecture
+- **Logging**: Serilog
+- **Containers**: Docker & docker-compose
+- **CI/CD**: GitHub Actions
+- **Testing**: xUnit
+
+## Architecture
+
+Clean Architecture with three main layers:
+
+```
+src/
+├── SeatScan.Api/              # API layer (Controllers, Middleware, Filters)
+├── SeatScan.Core/             # Domain layer (Entities, Interfaces, Domain Services)
+└── SeatScan.Infrastructure/   # Data layer (EF Core, Repositories, External Services)
+
+tests/
+├── SeatScan.Tests.Unit/       # Unit tests
+└── SeatScan.Tests.Integration/# Integration tests
+```
+
+## Multi-Tenancy Strategy
+
+- Single SQL Server database with TenantId column on all tenant-scoped tables
+- EF Core Global Query Filters to enforce tenant isolation
+- Zero tolerance for tenant data leakage
+- Tenant context resolved via JWT claims (authenticated) or URL/header (public QR access)
+
+## Core Domain Entities
+
+- **Tenant**: Represents a customer organization
+- **User**: System users with roles
+- **Venue**: Physical locations owned by tenants
+- **Room**: Rooms within venues
+- **Seat**: Individual seats with QR codes and normalized coordinates (X, Y, Width, Height: 0-1)
+- **SeatFeature**: Features/attributes of seats
+- **QRCodeScan**: Scan analytics
+- **File**: File attachments (room layouts, etc.)
+
+## QR Resolution Flow
+
+QR codes resolve to URLs in the format:
+```
+https://app.local/t/{tenantSlug}/s/{seatPublicId}
+```
+
+## Development Phases
+
+### ✅ PHASE 1: Repository & Backend Skeleton (COMPLETED)
+- Clean Architecture project structure
+- Docker + docker-compose setup
+- CI pipeline with GitHub Actions
+- Base README
+- Initial commit
+
+### 🔄 PHASE 2: Core Domain & MCP Contexts (NEXT)
+- Domain entities and value objects
+- Tenant context definitions
+- MCP (Model Context Protocol) integration
+- Skills skeletons
+- Unit tests
+
+### 📋 PHASE 3: Database & EF Core (PLANNED)
+- DbContext configuration
+- Migrations
+- Seed data (demo tenant, users, venues, rooms, seats)
+- Tenant query filters
+- Integration tests
+
+### 📋 PHASE 4: Authentication & Authorization (PLANNED)
+- JWT authentication
+- Role-based authorization
+- Tenant isolation enforcement
+- Security middleware
+
+### 📋 PHASE 5: QR Resolution & Public API (PLANNED)
+- QR code resolution logic
+- Scan analytics
+- Public endpoints
+
+## Getting Started
+
+### Prerequisites
+
+- .NET 8.0 SDK
+- Docker Desktop
+- Git
+
+### Running Locally
+
+1. Clone the repository:
+```bash
+git clone https://github.com/ssengur01/seat-scan-saas.git
+cd seat-scan-saas
+```
+
+2. Copy environment variables:
+```bash
+cp .env.example .env
+```
+
+3. Start services with Docker Compose:
+```bash
+docker-compose up -d
+```
+
+4. The API will be available at `http://localhost:5000`
+
+### Running Without Docker
+
+1. Ensure SQL Server is running locally
+
+2. Update connection string in `appsettings.Development.json`
+
+3. Run the application:
+```bash
+dotnet restore
+dotnet build
+dotnet run --project src/SeatScan.Api
+```
+
+### Running Tests
+
+```bash
+# All tests
+dotnet test
+
+# Unit tests only
+dotnet test tests/SeatScan.Tests.Unit
+
+# Integration tests only
+dotnet test tests/SeatScan.Tests.Integration
+```
+
+## Project Structure Details
+
+### SeatScan.Api
+- Controllers: REST API endpoints
+- Middleware: Request/response processing
+- Filters: Cross-cutting concerns
+- Configuration: Dependency injection setup
+
+### SeatScan.Core
+- Entities: Domain models
+- Value Objects: Immutable domain primitives
+- Interfaces: Contracts for repositories and services
+- Domain Services: Business logic
+- MCP Contexts: Context boundaries
+- Skills: Modular backend capabilities
+
+### SeatScan.Infrastructure
+- EF Core DbContext
+- Repositories: Data access implementations
+- Migrations: Database schema versions
+- External Services: Third-party integrations
+
+## CI/CD Pipeline
+
+GitHub Actions workflow runs on every push to `develop` or `main`:
+1. Restore dependencies
+2. Build solution
+3. Run unit tests
+4. Run integration tests
+5. Validate EF migrations
+6. Build Docker image
+
+## Branch Strategy
+
+- `main`: Production-ready code (DO NOT push directly)
+- `develop`: Active development branch (work here)
+- Feature branches: Create from `develop` for new features
+
+## Environment Variables
+
+See `.env.example` for required environment variables:
+- Database configuration
+- JWT settings
+- API configuration
+
+**IMPORTANT**: Never commit the `.env` file or any secrets to the repository.
+
+## MCP & Skills Integration
+
+This project integrates **Model Context Protocol (MCP)** to define clear context boundaries and modular skills:
+
+### MCP Contexts
+- Domain context
+- Tenant context
+- Security context
+
+### Skills (Modular Capabilities)
+- QR resolution skill
+- Tenant context resolution skill
+- Authorization skill
+- Seat hotspot calculation skill
+- Scan analytics logging skill
+
+Documentation for MCP usage will be added in Phase 2.
+
+## Contributing
+
+This is a phased development project. Each phase must be:
+1. Fully completed
+2. Committed to Git
+3. Clearly summarized
+4. Explicitly marked as DONE
+
+Wait for approval before moving to the next phase.
+
+## License
+
+Proprietary - All rights reserved
+
+## Current Status
+
+**Current Phase**: PHASE 1 ✅ COMPLETED
+**Next Phase**: PHASE 2 - Core Domain & MCP Contexts
+**Branch**: develop
+**Last Updated**: 2026-01-28
