@@ -11,6 +11,7 @@ This is a **phased development project** - each phase must be completed and comm
 
 ## Tech Stack
 
+### Backend
 - **Language**: C# 12
 - **Framework**: ASP.NET Core 8.0 Web API
 - **ORM**: Entity Framework Core (Code-First)
@@ -22,19 +23,43 @@ This is a **phased development project** - each phase must be completed and comm
 - **CI/CD**: GitHub Actions
 - **Testing**: xUnit
 
+### Frontend
+- **Framework**: Next.js 16 (React 19)
+- **UI Library**: Material-UI (MUI) v7
+- **State Management**: Zustand (client) + TanStack Query (server)
+- **Form Handling**: React Hook Form + Zod
+- **HTTP Client**: Axios
+- **QR Code**: qrcode.react
+- **Language**: TypeScript
+
 ## Architecture
 
 Clean Architecture with three main layers:
 
 ```
-src/
-├── SeatScan.Api/              # API layer (Controllers, Middleware, Filters)
-├── SeatScan.Core/             # Domain layer (Entities, Interfaces, Domain Services)
-└── SeatScan.Infrastructure/   # Data layer (EF Core, Repositories, External Services)
-
-tests/
-├── SeatScan.Tests.Unit/       # Unit tests
-└── SeatScan.Tests.Integration/# Integration tests
+seat-scan-saas/
+├── src/
+│   ├── SeatScan.Api/              # API layer (Controllers, Middleware)
+│   ├── SeatScan.Core/             # Domain layer (Entities, DTOs, Interfaces)
+│   └── SeatScan.Infrastructure/   # Data layer (EF Core, Repositories, Services)
+├── tests/
+│   ├── SeatScan.Tests.Unit/       # Unit tests (35 tests)
+│   └── SeatScan.Tests.Integration/# Integration tests (23 tests)
+└── web/                           # Frontend (Next.js)
+    ├── app/                       # Next.js App Router pages
+    │   ├── auth/login/           # Login page
+    │   ├── dashboard/            # Admin dashboard
+    │   │   ├── venues/          # Venues management
+    │   │   ├── rooms/           # Rooms management
+    │   │   └── seats/           # Seats management with QR
+    │   └── page.tsx             # Root redirect logic
+    ├── components/               # React components
+    │   └── layout/              # Layout components
+    ├── lib/                     # Utilities and services
+    │   ├── api/                 # API client and services
+    │   ├── stores/              # Zustand state management
+    │   └── providers.tsx        # Context providers
+    └── types/                   # TypeScript type definitions
 ```
 
 ## Multi-Tenancy Strategy
@@ -67,6 +92,11 @@ https://app.local/t/{tenantSlug}/s/{seatPublicId}
 ### Authentication
 - `POST /api/auth/register` - Register new tenant with admin user
 - `POST /api/auth/login` - Login and get JWT token
+
+### Admin API (Authenticated - JWT Required)
+- **Venues**: `GET`, `POST`, `PUT`, `DELETE /api/venues`
+- **Rooms**: `GET`, `POST`, `PUT`, `DELETE /api/rooms`
+- **Seats**: `GET`, `POST`, `PUT`, `DELETE /api/seats`
 
 ### Public Seat API (Tenant-Scoped)
 - `GET /api/t/{tenantSlug}/seats/{publicId}` - Get seat details by public ID
@@ -153,6 +183,8 @@ POST /api/auth/login
 
 ### Running Locally
 
+#### Backend API
+
 1. Clone the repository:
 ```bash
 git clone https://github.com/ssengur01/seat-scan-saas.git
@@ -170,6 +202,35 @@ docker-compose up -d
 ```
 
 4. The API will be available at `http://localhost:5000`
+   - Swagger UI: `http://localhost:5000/swagger`
+
+#### Frontend Admin Dashboard
+
+1. Navigate to web directory:
+```bash
+cd web
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Copy environment variables:
+```bash
+cp .env.example .env.local
+```
+
+4. Start development server:
+```bash
+npm run dev
+```
+
+5. The admin dashboard will be available at `http://localhost:3000`
+
+**Default Login Credentials** (from seed data):
+- Email: `admin@acme.com`
+- Password: `Admin123!`
 
 ### Running Without Docker
 
@@ -278,25 +339,41 @@ Proprietary - All rights reserved
 
 ## Current Status
 
-**All Phases**: ✅ COMPLETED (1-5)
-**Backend**: Fully functional multi-tenant SaaS API
+**Backend Phases**: ✅ ALL COMPLETED (1-5)
+**Frontend**: ✅ Admin Dashboard COMPLETED
 **Test Coverage**: 58 tests (35 unit + 23 integration)
 **Branch**: develop
 **Last Updated**: 2026-01-28
 
-### What's Implemented
+### Backend - What's Implemented
 - ✅ JWT Authentication & Authorization
 - ✅ Multi-tenant isolation with global query filters
 - ✅ BCrypt password hashing
 - ✅ QR code resolution and seat details API
 - ✅ Scan analytics logging
+- ✅ Admin CRUD APIs (Venues, Rooms, Seats)
 - ✅ EF Core migrations with seed data
 - ✅ Swagger UI with JWT support
 - ✅ Docker + docker-compose ready
 - ✅ GitHub Actions CI/CD pipeline
 
-### API is Ready For
-- Frontend integration (web/mobile)
+### Frontend - What's Implemented
+- ✅ Next.js 16 with App Router
+- ✅ Material-UI v7 responsive design
+- ✅ Login/Authentication flow
+- ✅ Protected routes with auth guards
+- ✅ Dashboard with real-time statistics
+- ✅ Venues management (CRUD)
+- ✅ Rooms management (CRUD)
+- ✅ Seats management (CRUD)
+- ✅ QR code generation and display
+- ✅ QR code download functionality
+- ✅ Form validation with Zod
+- ✅ API integration with TanStack Query
+
+### System is Ready For
+- Production deployment
 - QR code scanning mobile apps
-- Admin dashboards
+- Multi-tenant usage
 - Analytics and reporting
+- Real-world testing
