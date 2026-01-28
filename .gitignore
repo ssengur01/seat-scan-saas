@@ -45,9 +45,6 @@ coverage/
 *.snupkg
 **/packages/*
 
-# Entity Framework
-Migrations/
-
 # Environment files
 .env
 .env.local
