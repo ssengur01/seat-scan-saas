@@ -1,50 +1,84 @@
 'use client';
 
-import { CacheProvider } from '@emotion/react';
+import * as React from 'react';
 import createCache from '@emotion/cache';
+import { CacheProvider } from '@emotion/react';
 import { useServerInsertedHTML } from 'next/navigation';
-import { useState } from 'react';
 
-export default function EmotionRegistry({ children }: { children: React.ReactNode }) {
-  const [{ cache, flush }] = useState(() => {
-    const cache = createCache({ key: 'css' });
+export default function EmotionRegistry(props: { children: React.ReactNode }) {
+  const { children } = props;
+
+  const [registry] = React.useState(() => {
+    const cache = createCache({ key: 'mui', prepend: true });
     cache.compat = true;
+
     const prevInsert = cache.insert;
-    let inserted: string[] = [];
+    let inserted: { name: string; isGlobal: boolean }[] = [];
+
     cache.insert = (...args) => {
-      const serialized = args[1];
+      const [selector, serialized] = args;
+
       if (cache.inserted[serialized.name] === undefined) {
-        inserted.push(serialized.name);
+        inserted.push({
+          name: serialized.name,
+          isGlobal: !selector,
+        });
       }
+
       return prevInsert(...args);
     };
+
     const flush = () => {
       const prevInserted = inserted;
       inserted = [];
       return prevInserted;
     };
+
     return { cache, flush };
   });
 
   useServerInsertedHTML(() => {
-    const names = flush();
-    if (names.length === 0) {
+    const inserted = registry.flush();
+    if (inserted.length === 0) {
       return null;
     }
+
     let styles = '';
-    for (const name of names) {
-      styles += cache.inserted[name];
-    }
+    let dataEmotionAttribute = registry.cache.key;
+
+    const globals: { name: string; style: string }[] = [];
+
+    inserted.forEach(({ name, isGlobal }) => {
+      const style = registry.cache.inserted[name];
+
+      if (typeof style === 'string') {
+        if (isGlobal) {
+          globals.push({ name, style });
+        } else {
+          styles += style;
+          dataEmotionAttribute += ` ${name}`;
+        }
+      }
+    });
+
     return (
-      <style
-        key={cache.key}
-        data-emotion={`${cache.key} ${names.join(' ')}`}
-        dangerouslySetInnerHTML={{
-          __html: styles,
-        }}
-      />
+      <React.Fragment>
+        {globals.map(({ name, style }) => (
+          <style
+            key={name}
+            data-emotion={`${registry.cache.key}-global ${name}`}
+            dangerouslySetInnerHTML={{ __html: style }}
+          />
+        ))}
+        {styles && (
+          <style
+            data-emotion={dataEmotionAttribute}
+            dangerouslySetInnerHTML={{ __html: styles }}
+          />
+        )}
+      </React.Fragment>
     );
   });
 
-  return <CacheProvider value={cache}>{children}</CacheProvider>;
+  return <CacheProvider value={registry.cache}>{children}</CacheProvider>;
 }
