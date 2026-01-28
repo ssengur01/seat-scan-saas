@@ -5,6 +5,7 @@ import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { useState, useEffect } from 'react';
 import { useAuthStore } from './stores/authStore';
+import EmotionRegistry from './emotion-cache';
 
 const theme = createTheme({
   palette: {
@@ -35,11 +36,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, [initializeAuth]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        {children}
-      </ThemeProvider>
-    </QueryClientProvider>
+    <EmotionRegistry>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
+          {children}
+        </ThemeProvider>
+      </QueryClientProvider>
+    </EmotionRegistry>
   );
 }
