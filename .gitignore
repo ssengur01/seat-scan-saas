@@ -56,3 +56,7 @@ Thumbs.db
 
 # Docker volumes
 docker-volumes/
+
+# Logs
+logs/
+*.log
