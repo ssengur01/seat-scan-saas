@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SeatScan.Core.Entities;
 using SeatScan.Core.Enums;
 using SeatScan.Core.ValueObjects;
+using BCrypt.Net;
 
 namespace SeatScan.Infrastructure.Data;
 
@@ -22,21 +23,22 @@ public static class DataSeeder
         var tenant = new Tenant
         {
             Id = tenantId,
-            Name = "Demo Company",
-            Slug = TenantSlug.FromName("Demo Company"),
+            Name = "ACME Corporation",
+            Slug = TenantSlug.FromName("ACME Corporation"),
             IsActive = true,
-            ContactEmail = "contact@democompany.com",
+            ContactEmail = "contact@acme.com",
             ContactPhone = "+1234567890",
-            Address = "123 Demo Street, Demo City",
+            Address = "123 Main Street, New York, NY 10001",
             CreatedAt = DateTime.UtcNow
         };
 
+        // Password: Admin123!
         var adminUser = new User
         {
             Id = adminUserId,
             TenantId = tenantId,
-            Email = "admin@democompany.com",
-            PasswordHash = "$2a$11$hashed_password_placeholder",
+            Email = "admin@acme.com",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin123!"),
             FirstName = "Admin",
             LastName = "User",
             Role = UserRole.TenantAdmin,

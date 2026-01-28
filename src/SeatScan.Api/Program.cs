@@ -100,6 +100,31 @@ builder.Services.AddScoped<IScanAnalyticsService, ScanAnalyticsService>();
 
 var app = builder.Build();
 
+// Auto-migrate and seed database
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<ApplicationDbContext>();
+        var logger = services.GetRequiredService<ILogger<Program>>();
+
+        logger.LogInformation("Applying migrations...");
+        await context.Database.MigrateAsync();
+
+        logger.LogInformation("Seeding database...");
+        await DataSeeder.SeedAsync(context);
+
+        logger.LogInformation("Database initialized successfully");
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred while migrating or seeding the database");
+        throw;
+    }
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
