@@ -62,6 +62,53 @@ QR codes resolve to URLs in the format:
 https://app.local/t/{tenantSlug}/s/{seatPublicId}
 ```
 
+## API Endpoints
+
+### Authentication
+- `POST /api/auth/register` - Register new tenant with admin user
+- `POST /api/auth/login` - Login and get JWT token
+
+### Public Seat API (Tenant-Scoped)
+- `GET /api/t/{tenantSlug}/seats/{publicId}` - Get seat details by public ID
+- `GET /api/t/{tenantSlug}/seats/qr/{qrValue}` - Resolve QR code to seat details
+
+All public endpoints automatically log scan analytics (user agent, IP, timestamp).
+
+### Authentication Example
+
+**Register:**
+```json
+POST /api/auth/register
+{
+  "email": "admin@company.com",
+  "password": "SecurePass123",
+  "firstName": "John",
+  "lastName": "Doe",
+  "tenantName": "My Company"
+}
+```
+
+**Login:**
+```json
+POST /api/auth/login
+{
+  "email": "admin@company.com",
+  "password": "SecurePass123"
+}
+```
+
+**Response:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "email": "admin@company.com",
+  "fullName": "John Doe",
+  "role": "TenantAdmin",
+  "tenantSlug": "my-company",
+  "expiresAt": "2026-01-28T12:00:00Z"
+}
+```
+
 ## Development Phases
 
 ### ✅ PHASE 1: Repository & Backend Skeleton (COMPLETED)
@@ -71,27 +118,27 @@ https://app.local/t/{tenantSlug}/s/{seatPublicId}
 - Base README
 - Initial commit
 
-### 🔄 PHASE 2: Core Domain & MCP Contexts (NEXT)
+### ✅ PHASE 2: Core Domain & MCP Contexts (COMPLETED)
 - Domain entities and value objects
 - Tenant context definitions
 - MCP (Model Context Protocol) integration
 - Skills skeletons
 - Unit tests
 
-### 📋 PHASE 3: Database & EF Core (PLANNED)
+### ✅ PHASE 3: Database & EF Core (COMPLETED)
 - DbContext configuration
 - Migrations
 - Seed data (demo tenant, users, venues, rooms, seats)
 - Tenant query filters
 - Integration tests
 
-### 📋 PHASE 4: Authentication & Authorization (PLANNED)
+### ✅ PHASE 4: Authentication & Authorization (COMPLETED)
 - JWT authentication
 - Role-based authorization
 - Tenant isolation enforcement
 - Security middleware
 
-### 📋 PHASE 5: QR Resolution & Public API (PLANNED)
+### ✅ PHASE 5: QR Resolution & Public API (COMPLETED)
 - QR code resolution logic
 - Scan analytics
 - Public endpoints
@@ -231,7 +278,25 @@ Proprietary - All rights reserved
 
 ## Current Status
 
-**Current Phase**: PHASE 1 ✅ COMPLETED
-**Next Phase**: PHASE 2 - Core Domain & MCP Contexts
+**All Phases**: ✅ COMPLETED (1-5)
+**Backend**: Fully functional multi-tenant SaaS API
+**Test Coverage**: 58 tests (35 unit + 23 integration)
 **Branch**: develop
 **Last Updated**: 2026-01-28
+
+### What's Implemented
+- ✅ JWT Authentication & Authorization
+- ✅ Multi-tenant isolation with global query filters
+- ✅ BCrypt password hashing
+- ✅ QR code resolution and seat details API
+- ✅ Scan analytics logging
+- ✅ EF Core migrations with seed data
+- ✅ Swagger UI with JWT support
+- ✅ Docker + docker-compose ready
+- ✅ GitHub Actions CI/CD pipeline
+
+### API is Ready For
+- Frontend integration (web/mobile)
+- QR code scanning mobile apps
+- Admin dashboards
+- Analytics and reporting
